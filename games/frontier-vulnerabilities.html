@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Frontier Vulnerabilities</title>
-<meta name="claude:search" content="A whack-a-mole arcade game on a 3x3 grid with a Wild West look. Each mole is a real, recently exploited CVE from late 2026 with a CVSS score of 9.1 to 10. The player whacks them by click, tap or keyboard before they escape, and spares the friendly white hat. Wanted posters below explain each CVE, its score and its fix.">
+<meta name="claude:search" content="A whack-a-mole arcade game on a 3x3 grid with a Wild West look. Each mole is a real, recently exploited CVE from late 2026 with a CVSS score of 9.1 to 10. The player whacks them by click, tap or keyboard before they escape, and spares the friendly white hat. Lasting 60 seconds wins and shows a holiday banner. Wanted posters below explain each CVE, its score and its fix.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&display=swap">
 <style>
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cab{--w:min(100%,600px,max(328px,calc(100dvh - 236px)));position:relative;width:var(--w)}
 .sign{background:var(--red);color:#fff3d6;text-align:center;padding:12px 14px 14px;border-radius:18px 18px 0 0;border:5px solid var(--wood);border-bottom:0;box-shadow:inset 0 5px 0 #e4574a}
 h1{font-size:clamp(25px,6.6vw,40px)}
-.hud{display:grid;grid-template-columns:1fr 1fr 1fr auto auto;gap:8px;align-items:center;background:var(--wood);color:#ffe9b8;padding:9px 12px}
+.hud{display:grid;grid-template-columns:1.5fr .8fr 1fr auto auto;gap:8px;align-items:center;background:var(--wood);color:#ffe9b8;padding:9px 12px}
 .hud div{line-height:1.1;font-size:14px}
 .hud .num{display:block;font-size:clamp(20px,5vw,27px);font-variant-numeric:tabular-nums}
 .ico{width:44px;height:44px;border:0;border-radius:10px;background:#5a1e1c;display:grid;place-items:center;padding:0}
@@ -55,6 +55,16 @@ h1{font-size:clamp(25px,6.6vw,40px)}
 .shake{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 
+.banner{position:absolute;z-index:6;top:-4px;left:-10px;right:-10px;min-height:88px;display:grid;place-items:center;padding:20px 14px 14px;background:#0d6b4f;color:#fff;border:4px solid #ffd45c;border-radius:10px;box-shadow:0 7px 0 #0004;text-align:center;animation:unfurl .5s ease-out}
+.banner[hidden]{display:none}
+.banner::before{content:'';position:absolute;inset:5px 10px auto;height:10px;background:radial-gradient(circle,#ff5a4f 4px,#0000 4.5px) 0 0/54px 10px,radial-gradient(circle,#ffd45c 4px,#0000 4.5px) 18px 0/54px 10px,radial-gradient(circle,#7be0ff 4px,#0000 4.5px) 36px 0/54px 10px}
+.banner p{font:400 clamp(21px,5.6vw,30px)/1.1 Rye,Rockwell,serif}
+.banner span{display:inline-block}
+@media(min-width:900px){.banner{left:-90px;right:-90px;min-height:80px}.banner p{font-size:28px;white-space:nowrap}}
+@keyframes unfurl{from{transform:scaleX(0)}}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-20px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,calc(100vh + 60px))}}
 .over{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px;background:#4a162699}
 @media(max-width:480px){.over{inset:-64px 0 0}}
 .over[hidden]{display:none}
@@ -85,7 +95,7 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 .posters a{display:inline-block;padding:8px 0;color:#8d1f22;font-weight:700}
 .posters .rule{margin-top:auto;padding-top:8px;border-top:2px solid var(--wood);font-weight:700}
 .tally{color:#a32321;font-weight:700}.tally:empty{display:none}
-@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition:none!important}.pop{animation:rise 0s .6s forwards!important}.mallet{display:none}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}*,*::before{animation-duration:.01s!important;transition:none!important}.pop{animation:rise 0s .6s forwards!important}.mallet{display:none}}
 </style>
 </head>
 <body>
@@ -107,8 +117,10 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 <g transform="translate(925 210) scale(.8)"><use href="#cac"/></g>
 <path fill="#0002" d="M170 712 330 738 320 748 160 728ZM1061 780 1190 796H1050Z"/>
 </svg>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="cab" id="cab">
 <header class="sign"><h1>Frontier Vulnerabilities</h1></header>
+<div class="banner" id="banner" hidden><p>Happy Holidays <span>and Happy New Year!</span></p></div>
 <div class="hud">
 <div>Score<span class="num" id="score">0</span></div>
 <div>Time<span class="num" id="time">60</span></div>
@@ -122,7 +134,7 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 <svg class="mallet" id="mallet" viewBox="0 0 200 200" aria-hidden="true"><path d="M112 62 205 150" stroke="#7a2e22" stroke-width="17" stroke-linecap="round"/><g transform="rotate(43 100 50)"><rect x="42" y="18" width="116" height="64" rx="12" fill="#c22f2b"/><path fill="#8d1f22" d="M42 58H158V70Q158 82 146 82H54Q42 82 42 70Z"/><path fill="#ffd45c" d="M58 18H70V82H58ZM130 18H142V82H130Z"/></g></svg>
 <div class="over" id="over"><div class="card">
 <h2 id="ot">Defend the frontier</h2>
-<p id="op">Whack every CVE before it slips away. Spare the white hat: they are on your side.</p>
+<p id="op">Last 60 seconds to win. Every CVE you whack repairs the system a little; every escape damages it. Spare the white hat. On Steady, you always win.</p>
 <fieldset id="levels"><legend>Pace</legend>
 <label><input type="radio" name="lv" id="lv0" value="0">Steady</label><label><input type="radio" name="lv" id="lv1" value="1" checked>Brisk</label><label><input type="radio" name="lv" id="lv2" value="2">Wild</label></fieldset>
 <button class="main" id="go">Start whacking</button>
@@ -180,7 +192,7 @@ const KEYS=['Q','W','E','A','S','D','Z','X','C'],PAD=[7,8,9,4,5,6,1,2,3];
 $('grid').innerHTML=KEYS.map((k,i)=>`<button class="hole idle" data-i="${i}" aria-label="Hole ${i+1}, key ${k}"><svg ${V} aria-hidden="true"><ellipse cx="100" cy="156" rx="94" ry="37" fill="#c77b22"/><ellipse cx="100" cy="152" rx="82" ry="30" fill="#3d1220"/><g clip-path="url(#pit)"><g class="m"></g></g><path fill="#a85f1c" d="M18 152A82 30 0 0 0 182 152L194 156A94 37 0 0 1 6 156Z"/></svg><span class="tag"><span>${k}</span></span></button>`).join('');
 $('posters').innerHTML=Object.entries(T).map(([k,t])=>`<li${t.ok?' class="pal"':''}><svg viewBox="0 -52 200 222" aria-hidden="true">${mole(k)}</svg><h3>${t.n}</h3>${t.cvss?`<p><b>${t.p}</b><br>CVSS ${t.cvss[0].toFixed(1)} (v${t.cvss[1]}), published ${t.on}</p>`:''}<p>${t.d}</p><p><b>${t.ok?'What helps':'Fix'}:</b> ${t.f}</p>${t.cvss?`<p><a href="https://www.cve.org/CVERecord?id=${t.n}">Official record</a></p>`:''}<p class="rule">${t.pts?t.pts+" points. ":""}${t.r}</p><p class="tally" id="t-${k}"></p></li>`).join('');
 
-const LV=[{gap:1.25,stay:1.4,hurt:.75},{gap:1,stay:1.08,hurt:1},{gap:.76,stay:.82,hurt:1.1}],ROUND=60000;
+const HEAL=2,/* floor: integrity never drops below this, so Steady cannot be lost */LV=[{gap:1.9,stay:2.4,hurt:.3,floor:10},{gap:1.27,stay:1.55,hurt:.5},{gap:1.02,stay:1.25,hurt:.65}],ROUND=60000;
 const store={get(k){try{return localStorage.getItem('fv-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('fv-'+k,v)}catch{}}};
 const H=[...document.querySelectorAll('.hole')].map(el=>({el,m:el.querySelector('.m'),tag:el.querySelector('.tag span'),s:0}));
 let S={on:false},last=0,muted=store.get('mute')=='1',ac;
@@ -195,7 +207,7 @@ const pop=(i,txt)=>{const p=document.createElement('div');p.className='pop';p.te
 const restart=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
 const mult=()=>Math.min(5,1+(S.combo/5|0));
 const hud=()=>{$('score').textContent=S.score;$('time').textContent=Math.ceil(Math.max(0,ROUND-S.t)/1000);$('mult').textContent='x'+mult();const v=Math.max(0,Math.round(S.hp));$('trust').textContent=v+'%';$('bar').firstChild.style.width=v+'%';$('bar').classList.toggle('low',v<=35)};
-const hurt=n=>{S.hp-=n;S.combo=0;restart($('grid'),'shake');beep(190,60,.28,'sawtooth')};
+const hurt=n=>{S.hp=Math.max(S.lv.floor||0,S.hp-n);S.combo=0;restart($('grid'),'shake');beep(190,60,.28,'sawtooth')};
 
 const pick=()=>{const ks=Object.keys(T).filter(k=>S.t>9000||!['zero','white','jail'].includes(k));let r=Math.random()*ks.reduce((a,k)=>a+T[k].w,0);return ks.find(k=>(r-=T[k].w)<0)||'inject'};
 const spawn=()=>{const p=S.t/ROUND,free=H.filter(h=>!h.s&&!(h.free>S.t));if(9-H.filter(h=>!h.s).length>=1+Math.ceil(p*3.2)||!free.length)return;
@@ -207,7 +219,7 @@ const whack=i=>{if(!S.on||S.paused)return;const h=H[i],m=$('mallet');
  const t=T[h.k];S.hits++;
  if(t.ok){S.hits--;S.friend++;pop(i,'Friend! -12%');h.s=2;h.el.classList.add('hit');h.end=S.t+320;hurt(12)}
  else if(--h.hp>0){pop(i,'Again!');beep(300,200,.08);h.el.classList.add('hit');setTimeout(()=>{if(h.s==1)h.el.classList.remove('hit')},110)}
- else{const g=t.pts*mult();S.combo++;S.top=Math.max(S.top,S.combo);S.score+=g;S.got[h.k]=(S.got[h.k]||0)+1;h.s=2;h.el.classList.add('hit');h.end=S.t+260;pop(i,'+'+g);beep(420+S.combo*18,900+S.combo*18,.1)}
+ else{const g=t.pts*mult();S.combo++;S.hp=Math.min(100,S.hp+HEAL);S.top=Math.max(S.top,S.combo);S.score+=g;S.got[h.k]=(S.got[h.k]||0)+1;h.s=2;h.el.classList.add('hit');h.end=S.t+260;pop(i,'+'+g);beep(420+S.combo*18,900+S.combo*18,.1)}
  hud()};
 
 const tick=now=>{if(!S.on||S.paused)return;S.t+=Math.min(60,now-last);last=now;
@@ -216,8 +228,9 @@ const tick=now=>{if(!S.on||S.paused)return;S.t+=Math.min(60,now-last);last=now;
  hud();if(S.hp<=0||S.t>=ROUND)return finish();requestAnimationFrame(tick)};
 
 const bestLine=()=>{const b=store.get('cve-best'+lv());$('best').textContent=b?'Best at this pace: '+b:''};
+const party=on=>{$('banner').hidden=!on;$('snow').innerHTML=on?Array.from({length:45},()=>{const z=5+Math.random()*9;return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${5+Math.random()*6}s;animation-delay:${-Math.random()*11}s"></i>`}).join(''):''};
 const begin=()=>{audio();if(S.on&&S.paused){S.paused=false;$('over').hidden=true;last=performance.now();requestAnimationFrame(tick);return}
- H.forEach(hide);S={on:true,paused:false,t:0,next:450,score:0,combo:0,top:0,hp:100,swings:0,hits:0,friend:0,got:{},miss:{},lv:LV[lv()],li:lv()};H.forEach(h=>h.free=0);
+ party(false);H.forEach(hide);S={on:true,paused:false,t:0,next:450,score:0,combo:0,top:0,hp:100,swings:0,hits:0,friend:0,got:{},miss:{},lv:LV[lv()],li:lv()};H.forEach(h=>h.free=0);
  Object.keys(T).forEach(k=>$('t-'+k).textContent='');$('over').hidden=true;hud();last=performance.now();requestAnimationFrame(tick)};
 const pause=()=>{if(!S.on||S.paused)return;S.paused=true;$('ot').textContent='Paused';$('op').textContent=`${Math.ceil((ROUND-S.t)/1000)} seconds left on the clock.`;$('levels').hidden=true;$('levels').style.display='none';$('go').textContent='Keep whacking';$('best').textContent='';$('over').hidden=false;$('go').focus({preventScroll:true})};
 const finish=()=>{S.on=false;const won=S.hp>0,old=+store.get('cve-best'+S.li)||0,rec=S.score>old;if(rec)store.set('cve-best'+S.li,S.score);
@@ -226,7 +239,7 @@ const finish=()=>{S.on=false;const won=S.hp>0,old=+store.get('cve-best'+S.li)||0
  $('op').textContent=`${S.score} points. ${n} vulnerabilit${n==1?'y':'ies'} stopped, ${S.swings?Math.round(S.hits/S.swings*100):0}% accuracy, longest streak ${S.top}.`+(worst?` ${T[worst[0]].n} (${T[worst[0]].p}) got past you most. ${T[worst[0]].f}`:' Nothing got past you.');
  Object.keys(T).forEach(k=>$('t-'+k).textContent=T[k].ok?(S.friend?`Whacked by mistake: ${S.friend}`:'All spared last round'):`Last round: ${S.got[k]||0} caught, ${S.miss[k]||0} escaped`);
  $('levels').style.display='';$('levels').hidden=false;$('go').textContent='Play again';$('best').textContent=rec&&S.score?'New best at this pace!':old?'Best at this pace: '+old:'';
- $('live').textContent=$('ot').textContent+'. '+$('op').textContent;won?(beep(520,1040,.3),setTimeout(()=>beep(780,1560,.4),180)):beep(300,50,.7,'sawtooth');
+ party(won);$('live').textContent=(won?'Happy Holidays and Happy New Year! ':'')+$('ot').textContent+'. '+$('op').textContent;won?(beep(520,1040,.3),setTimeout(()=>beep(780,1560,.4),180)):beep(300,50,.7,'sawtooth');
  // Short guard so a last frantic tap can't restart the round
  $('over').hidden=false;$('go').disabled=true;setTimeout(()=>{$('go').disabled=false;$('go').focus({preventScroll:true})},700)};
 
