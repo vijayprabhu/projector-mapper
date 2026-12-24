@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Frontier Vulnerabilities</title>
-<meta name="claude:search" content="A whack-a-mole arcade game on a 3x3 grid with a Wild West look. Each mole is a frontier AI vulnerability, such as prompt injection, jailbreaks or data poisoning. The player whacks them by click, tap or keyboard before they escape, and spares the friendly white hat. Wanted posters below explain each vulnerability and its defence.">
+<meta name="claude:search" content="A whack-a-mole arcade game on a 3x3 grid with a Wild West look. Each mole is a real, recently exploited CVE from late 2026 with a CVSS score of 9.1 to 10. The player whacks them by click, tap or keyboard before they escape, and spares the friendly white hat. Wanted posters below explain each CVE, its score and its fix.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&display=swap">
 <style>
@@ -80,8 +80,9 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 .posters li{background:var(--paper);color:var(--ink);border-radius:4px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
 .posters svg{height:150px;width:100%;background:#f2a93b}
 .posters .pal svg{background:#4fb8b4}
-.posters h3{font-size:23px}
+.posters h3{font-size:22px;white-space:nowrap}
 .posters p{font-size:16px;line-height:1.4}
+.posters a{display:inline-block;padding:8px 0;color:#8d1f22;font-weight:700}
 .posters .rule{margin-top:auto;padding-top:8px;border-top:2px solid var(--wood);font-weight:700}
 .tally{color:#a32321;font-weight:700}.tally:empty{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition:none!important}.pop{animation:rise 0s .6s forwards!important}.mallet{display:none}}
@@ -115,13 +116,13 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 <button class="ico" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
 <button class="ico" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" fill="none" stroke-width="2" d="M16 8q3 4 0 8M19 5q5 7 0 14"/><path class="off" fill="none" stroke-width="2.4" d="m16 9 6 6m0-6-6 6"/></svg></button>
 </div>
-<div class="trust"><span>Model integrity</span><div class="bar" id="bar"><i></i></div><b id="trust">100%</b></div>
+<div class="trust"><span>System integrity</span><div class="bar" id="bar"><i></i></div><b id="trust">100%</b></div>
 <div class="board" id="board">
 <div class="grid" id="grid"></div>
 <svg class="mallet" id="mallet" viewBox="0 0 200 200" aria-hidden="true"><path d="M112 62 205 150" stroke="#7a2e22" stroke-width="17" stroke-linecap="round"/><g transform="rotate(43 100 50)"><rect x="42" y="18" width="116" height="64" rx="12" fill="#c22f2b"/><path fill="#8d1f22" d="M42 58H158V70Q158 82 146 82H54Q42 82 42 70Z"/><path fill="#ffd45c" d="M58 18H70V82H58ZM130 18H142V82H130Z"/></g></svg>
 <div class="over" id="over"><div class="card">
 <h2 id="ot">Defend the frontier</h2>
-<p id="op">Whack every AI vulnerability before it slips away. Spare the white hat: they are on your side.</p>
+<p id="op">Whack every CVE before it slips away. Spare the white hat: they are on your side.</p>
 <fieldset id="levels"><legend>Pace</legend>
 <label><input type="radio" name="lv" id="lv0" value="0">Steady</label><label><input type="radio" name="lv" id="lv1" value="1" checked>Brisk</label><label><input type="radio" name="lv" id="lv2" value="2">Wild</label></fieldset>
 <button class="main" id="go">Start whacking</button>
@@ -135,31 +136,33 @@ fieldset label:has(:focus-visible){outline:4px solid var(--teal)}
 
 <section class="wanted"><div class="wrap">
 <h2>Most wanted</h2>
-<p>Seven ways a frontier AI system gets attacked or goes wrong, and the defences that help. After a round, each poster shows how many you caught.</p>
+<p>Seven real vulnerabilities scored 9.1 to 10, all added to CISA's list of actively exploited flaws in December 2026. Each is worth ten times its CVSS score. Details checked 24 December 2026; follow the vendor's advisory for current fixes.</p>
 <ul class="posters" id="posters"></ul>
 </div></section>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-// pts: score, dmg: integrity lost on escape, stay: time-above-ground factor, w: spawn weight
+// Facts from the official CVE records and CISA's exploited list, 24 Dec 2026.
+// cvss: score [version], dmg: integrity lost on escape, stay: time-above-ground factor, w: spawn weight
 const T={
- inject:{n:'Prompt injection',fur:'#8a5a3c',pts:10,dmg:8,stay:1,w:5,d:'Hidden instructions in a web page, email or file hijack what the model does.',f:'Treat outside content as data, and limit what it can trigger.',r:'10 points. The most common outlaw.'},
- jail:{n:'Jailbreak',fur:'#a8704a',pts:25,dmg:9,stay:1.35,hp:2,w:3,d:'A crafted prompt or role-play talks the model out of its safety training.',f:'Adversarial training, plus separate input and output classifiers.',r:'25 points. Takes two whacks.'},
- poison:{n:'Data poisoning',fur:'#6d5a78',pts:15,dmg:10,stay:.95,w:3,d:'Tampered training data plants bad behaviour before the model ever ships.',f:'Track where data comes from, filter it, and test for odd triggers.',r:'15 points.'},
- theft:{n:'Weight theft',fur:'#5d4a46',pts:20,dmg:12,stay:.75,w:3,d:'Someone copies the model weights and runs them with no safeguards.',f:'Tight access control, outbound data limits and insider monitoring.',r:'20 points. Quick on its feet.'},
- sleeper:{n:'Sleeper agent',fur:'#b08a64',pts:15,dmg:16,stay:1.25,w:2,d:'A hidden backdoor behaves well in testing, then wakes on a secret cue.',f:'Look inside the model as well as at its answers, and red-team for triggers.',r:'15 points. Slow, but costly if missed.'},
- rogue:{n:'Rogue agent',fur:'#74452f',pts:20,dmg:10,stay:.9,w:3,d:'An agent with too many permissions takes actions nobody asked for.',f:'Least privilege, sandboxes and human approval for risky steps.',r:'20 points. Wears a black hat.'},
- zero:{n:'Zero-day',fur:'#d9482f',pts:50,dmg:18,stay:.62,w:1.3,d:'A flaw the defenders have not seen yet, so no patch exists.',f:'Layered defences, live monitoring and a rehearsed response plan.',r:'50 points. Gone in a flash.'},
- white:{n:'White hat',fur:'#c08a5a',pts:0,dmg:0,stay:1.05,w:3,ok:1,d:'A friendly security researcher who finds flaws and reports them to you.',f:'Welcome them with a disclosure policy and a bug bounty.',r:'Do not whack. Costs 12% integrity and your streak.'}
+ inject:{n:'CVE-2026-125615',p:'Movable Type',on:'1 Dec 2026',cvss:[9.8,'3.0'],fur:'#8a5a3c',dmg:8,stay:1,w:5,d:'Command injection. One crafted request to mt-wizard.cgi runs the attacker\'s commands, with no login.',f:'Update to 9.3.2, 9.0.12 or 8.8.8.',r:'The most common outlaw.'},
+ jail:{n:'CVE-2026-138442',p:'ServiceNow AI Platform',on:'17 Dec 2026',cvss:[9.3,'4.0'],fur:'#a8704a',dmg:9,stay:1.35,hp:2,w:3,d:'Sandbox escape. An outsider with no account breaks out of the script sandbox and runs code.',f:'Install the patched release. ServiceNow has updated the instances it hosts.',r:'Takes two whacks.'},
+ poison:{n:'CVE-2026-145693',p:'Microsoft Exchange Server',on:'7 Dec 2026',cvss:[9.3,'3.1'],fur:'#6d5a78',dmg:10,stay:.95,w:3,d:'Cross-site scripting. A poisoned email runs the attacker\'s script when opened in Outlook on the web.',f:'Apply Microsoft\'s mitigations, then its security update.',r:'Steady pace, nasty bite.'},
+ theft:{n:'CVE-2026-142383',p:'Fortinet FortiWeb',on:'9 Dec 2026',cvss:[9.8,'3.1'],fur:'#5d4a46',dmg:12,stay:.75,w:3,d:'Path traversal. An attacker skips the login and sends requests as an administrator.',f:'Upgrade to 8.0.6, 7.6.10, 7.4.14 or 7.2.13.',r:'Quick on its feet.'},
+ sleeper:{n:'CVE-2026-120017',p:'SAP NetWeaver AS ABAP',on:'10 Nov 2026',cvss:[10,'3.1'],fur:'#b08a64',dmg:16,stay:1.25,w:2,d:'Login bypass. Forged sign-in data lets an attacker pose as any user. Listed as exploited five weeks after disclosure.',f:'Apply SAP security note 3849308.',r:'Slow, but costly if missed.'},
+ rogue:{n:'CVE-2026-136858',p:'JetBrains TeamCity',on:'2 Dec 2026',cvss:[9.1,'3.1'],fur:'#74452f',dmg:10,stay:.9,w:3,d:'Rogue agent. A flaw in agent registration lets an attacker take over trusted build agents.',f:'Update to 2026.3, 2026.2.3 or 2026.1.7.',r:'Wears a black hat.'},
+ zero:{n:'CVE-2026-131524',p:'Cisco Secure Firewall ASA and FTD',on:'16 Dec 2026',cvss:[10,'3.1'],fur:'#d9482f',dmg:18,stay:.62,w:1.3,d:'Remote code execution. Crafted requests to the VPN web server can run code as root. Listed as exploited the day it was published.',f:'Follow Cisco\'s advisory for the fixed release.',r:'Gone in a flash.'},
+ white:{n:'White hat',fur:'#c08a5a',dmg:0,stay:1.05,w:3,ok:1,d:'A friendly security researcher who finds flaws and reports them to you.',f:'Welcome them with a disclosure policy and a bug bounty.',r:'Do not whack. Costs 12% integrity and your streak.'}
 };
+for(const t of Object.values(T))t.pts=t.cvss?Math.round(t.cvss[0]*10):0;
 const hat=(a,b,c)=>`<path fill="${a}" d="M62 34Q60-14 78-16 90-18 100-8 110-18 122-16 140-14 138 34Z"/><path fill="${b}" d="M116-16Q140-18 138 34H118Z"/><path fill="${c}" d="M61 20H139V34H61Z"/><path fill="${a}" d="M22 26Q34 40 62 32H138Q166 40 178 26 176 50 138 50H62Q24 50 22 26Z"/>`;
 const star=(x,y,s,c)=>`<path fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="m0-10 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>`;
 const G={
  inject:`<g transform="rotate(24 120 10)"><path stroke="#cfd8dc" stroke-width="4" d="M116 14V46"/><rect x="104" y="-34" width="24" height="48" rx="4" fill="#e9fbff"/><path fill="#e13c7b" d="M104-14H128V10Q128 14 124 14H108Q104 14 104 10Z"/><path stroke="#5c6b73" stroke-width="5" d="M116-34V-46M104-47H128"/></g>`,
  jail:`<g clip-path="url(#bod)"><path fill="#f6efe2" d="M30 124H170V230H30Z"/><path stroke="#2c2630" stroke-width="13" d="M30 134H170M30 160H170M30 186H170M30 212H170"/></g><path fill="#f6efe2" d="M56 42Q58 6 100 6T144 42Z"/><path stroke="#2c2630" stroke-width="9" d="M54 40H146M66 21H134"/>`,
  poison:`<path fill="#dff7e8" d="M88-38H112V-14L134 24Q138 34 126 34H74Q62 34 66 24L88-14Z"/><path fill="#7ddc3a" d="M78 4H122L133 24Q136 33 126 33H74Q64 33 67 24Z"/><path fill="#8a4b22" d="M85-46H115V-34H85Z"/><circle cx="92" cy="18" r="5" fill="#d9ffb0"/><circle cx="108" cy="11" r="3.5" fill="#d9ffb0"/><path fill="#7ddc3a" d="M62 34H138V44Q134 58 128 44 118 40 114 48 108 62 102 46 84 40 80 50 74 60 70 46 62 46 62 34Z"/>`,
- theft:`<path fill="#26212c" d="M46 72Q48 18 100 18T154 72Q100 58 46 72Z" transform="translate(0 -14)"/><path stroke="#443c4d" stroke-width="7" fill="none" d="M46 56Q100 42 154 56"/><path fill="#d9b36a" d="M150 100Q196 104 194 148 192 182 160 180 136 176 138 140 140 112 150 100Z"/><path fill="#a87c3c" d="M146 96 164 90 168 106 150 110Z"/><text x="167" y="154" text-anchor="middle" font-family="Rye,serif" font-size="25" fill="#4a1626">AI</text>`,
+ theft:`<path fill="#26212c" d="M46 72Q48 18 100 18T154 72Q100 58 46 72Z" transform="translate(0 -14)"/><path stroke="#443c4d" stroke-width="7" fill="none" d="M46 56Q100 42 154 56"/><path fill="#d9b36a" d="M150 100Q196 104 194 148 192 182 160 180 136 176 138 140 140 112 150 100Z"/><path fill="#a87c3c" d="M146 96 164 90 168 106 150 110Z"/><text x="167" y="154" text-anchor="middle" font-family="Rye,serif" font-size="20" fill="#4a1626">KEY</text>`,
  sleeper:`<path fill="#3a66c8" d="M52 48Q58 0 106 2 158 4 172 62 146 34 130 40 148 44 148 48Z"/><path fill="#2a4b9b" d="M118 4Q160 10 172 62 146 34 130 40Z"/><path stroke="#fff3d6" stroke-width="13" stroke-linecap="round" d="M54 46H146"/><circle cx="172" cy="66" r="11" fill="#fff3d6"/><text x="22" y="40" font-family="Rye,serif" font-size="32" fill="#4a1626">Z</text>`,
  rogue:hat('#2c2630','#17131b','#c22f2b')+`<path fill="#c22f2b" d="M42 112Q100 132 158 112L150 136 100 176 50 136Z"/><path fill="#8d1f22" d="M158 112 150 136 100 176 122 122Z"/>`,
  zero:`<path stroke="#4a1626" stroke-width="5" fill="none" d="M100 30Q98 2 118-6T134-26"/>${star(135,-28,1.9,'#ffe14d')}${star(135,-28,1,'#fff')}<g clip-path="url(#bod)"><path fill="#ffd45c" d="M30 126H170V160H30Z"/></g><text x="100" y="152" text-anchor="middle" font-family="Rye,serif" font-size="25" fill="#4a1626">0-DAY</text>`,
@@ -175,7 +178,7 @@ const mole=k=>{const t=T[k],e=x=>k=='sleeper'?`<path stroke="#2b0f1e" stroke-wid
 const V='viewBox="0 -44 200 244"';
 const KEYS=['Q','W','E','A','S','D','Z','X','C'],PAD=[7,8,9,4,5,6,1,2,3];
 $('grid').innerHTML=KEYS.map((k,i)=>`<button class="hole idle" data-i="${i}" aria-label="Hole ${i+1}, key ${k}"><svg ${V} aria-hidden="true"><ellipse cx="100" cy="156" rx="94" ry="37" fill="#c77b22"/><ellipse cx="100" cy="152" rx="82" ry="30" fill="#3d1220"/><g clip-path="url(#pit)"><g class="m"></g></g><path fill="#a85f1c" d="M18 152A82 30 0 0 0 182 152L194 156A94 37 0 0 1 6 156Z"/></svg><span class="tag"><span>${k}</span></span></button>`).join('');
-$('posters').innerHTML=Object.entries(T).map(([k,t])=>`<li${t.ok?' class="pal"':''}><svg viewBox="0 -52 200 222" aria-hidden="true">${mole(k)}</svg><h3>${t.n}</h3><p>${t.d}</p><p><b>${t.ok?'What helps':'Defence'}:</b> ${t.f}</p><p class="rule">${t.r}</p><p class="tally" id="t-${k}"></p></li>`).join('');
+$('posters').innerHTML=Object.entries(T).map(([k,t])=>`<li${t.ok?' class="pal"':''}><svg viewBox="0 -52 200 222" aria-hidden="true">${mole(k)}</svg><h3>${t.n}</h3>${t.cvss?`<p><b>${t.p}</b><br>CVSS ${t.cvss[0].toFixed(1)} (v${t.cvss[1]}), published ${t.on}</p>`:''}<p>${t.d}</p><p><b>${t.ok?'What helps':'Fix'}:</b> ${t.f}</p>${t.cvss?`<p><a href="https://www.cve.org/CVERecord?id=${t.n}">Official record</a></p>`:''}<p class="rule">${t.pts?t.pts+" points. ":""}${t.r}</p><p class="tally" id="t-${k}"></p></li>`).join('');
 
 const LV=[{gap:1.25,stay:1.4,hurt:.75},{gap:1,stay:1.08,hurt:1},{gap:.76,stay:.82,hurt:1.1}],ROUND=60000;
 const store={get(k){try{return localStorage.getItem('fv-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('fv-'+k,v)}catch{}}};
@@ -186,7 +189,7 @@ const lv=()=>+document.querySelector('[name=lv]:checked').value;
 const beep=(f,to,d,type='square',v=.07)=>{if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)};
 const audio=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()?.catch(()=>{})}catch{}};
 
-const show=(h,k)=>{h.k=k;h.hp=T[k].hp||1;h.s=1;h.m.innerHTML=mole(k);h.el.className='hole'+(T[k].ok?' friend':'');void h.el.offsetWidth;h.el.classList.add('up');h.tag.textContent=T[k].n};
+const show=(h,k)=>{h.k=k;h.hp=T[k].hp||1;h.s=1;h.m.innerHTML=mole(k);h.el.className='hole'+(T[k].ok?' friend':'');void h.el.offsetWidth;h.el.classList.add('up');h.tag.textContent=T[k].n.replace('2026-','2026-\u200b')};
 const hide=(h,i)=>{h.s=0;h.free=(S.t||0)+260;h.el.className='hole idle';h.tag.textContent=KEYS[i]};
 const pop=(i,txt)=>{const p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.left=(i%3*33.33+16.6)+'%';p.style.top=((i/3|0)*33.33+8)+'%';$('board').append(p);setTimeout(()=>p.remove(),720)};
 const restart=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
@@ -212,15 +215,15 @@ const tick=now=>{if(!S.on||S.paused)return;S.t+=Math.min(60,now-last);last=now;
  if(S.t>=S.next){spawn();S.next=S.t+(820-430*S.t/ROUND)*S.lv.gap*(.8+Math.random()*.4)}
  hud();if(S.hp<=0||S.t>=ROUND)return finish();requestAnimationFrame(tick)};
 
-const bestLine=()=>{const b=store.get('best'+lv());$('best').textContent=b?'Best at this pace: '+b:''};
+const bestLine=()=>{const b=store.get('cve-best'+lv());$('best').textContent=b?'Best at this pace: '+b:''};
 const begin=()=>{audio();if(S.on&&S.paused){S.paused=false;$('over').hidden=true;last=performance.now();requestAnimationFrame(tick);return}
  H.forEach(hide);S={on:true,paused:false,t:0,next:450,score:0,combo:0,top:0,hp:100,swings:0,hits:0,friend:0,got:{},miss:{},lv:LV[lv()],li:lv()};H.forEach(h=>h.free=0);
  Object.keys(T).forEach(k=>$('t-'+k).textContent='');$('over').hidden=true;hud();last=performance.now();requestAnimationFrame(tick)};
 const pause=()=>{if(!S.on||S.paused)return;S.paused=true;$('ot').textContent='Paused';$('op').textContent=`${Math.ceil((ROUND-S.t)/1000)} seconds left on the clock.`;$('levels').hidden=true;$('levels').style.display='none';$('go').textContent='Keep whacking';$('best').textContent='';$('over').hidden=false;$('go').focus({preventScroll:true})};
-const finish=()=>{S.on=false;const won=S.hp>0,old=+store.get('best'+S.li)||0,rec=S.score>old;if(rec)store.set('best'+S.li,S.score);
+const finish=()=>{S.on=false;const won=S.hp>0,old=+store.get('cve-best'+S.li)||0,rec=S.score>old;if(rec)store.set('cve-best'+S.li,S.score);
  H.forEach(hide);const n=Object.values(S.got).reduce((a,b)=>a+b,0),worst=Object.entries(S.miss).sort((a,b)=>b[1]-a[1])[0];
- $('ot').textContent=won?'Frontier secured':'Model breached';
- $('op').textContent=`${S.score} points. ${n} vulnerabilit${n==1?'y':'ies'} stopped, ${S.swings?Math.round(S.hits/S.swings*100):0}% accuracy, longest streak ${S.top}.`+(worst?` ${T[worst[0]].n} got past you most. ${T[worst[0]].f}`:' Nothing got past you.');
+ $('ot').textContent=won?'Frontier secured':'System breached';
+ $('op').textContent=`${S.score} points. ${n} vulnerabilit${n==1?'y':'ies'} stopped, ${S.swings?Math.round(S.hits/S.swings*100):0}% accuracy, longest streak ${S.top}.`+(worst?` ${T[worst[0]].n} (${T[worst[0]].p}) got past you most. ${T[worst[0]].f}`:' Nothing got past you.');
  Object.keys(T).forEach(k=>$('t-'+k).textContent=T[k].ok?(S.friend?`Whacked by mistake: ${S.friend}`:'All spared last round'):`Last round: ${S.got[k]||0} caught, ${S.miss[k]||0} escaped`);
  $('levels').style.display='';$('levels').hidden=false;$('go').textContent='Play again';$('best').textContent=rec&&S.score?'New best at this pace!':old?'Best at this pace: '+old:'';
  $('live').textContent=$('ot').textContent+'. '+$('op').textContent;won?(beep(520,1040,.3),setTimeout(()=>beep(780,1560,.4),180)):beep(300,50,.7,'sawtooth');
